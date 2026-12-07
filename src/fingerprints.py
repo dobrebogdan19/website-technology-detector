@@ -36,6 +36,30 @@ def ensure_dir() -> pathlib.Path:
     return cache
 
 
+# Patterns added on top of the pinned fingerprints, for gaps found by the quality tests (tests/golden, D30).
+# Only what the HTTP-only mode (no rendered page) would otherwise miss on real, well-known sites.
+SUPPLEMENT: dict[str, dict] = {
+    # App-Router Next.js sites have no __NEXT_DATA__ (js, needs a browser); they send x-nextjs-* headers and load
+    # /_next/static/ chunks (seen on nextjs.org, 2026-12-07).
+    "Next.js": {"headers": {"x-nextjs-cache": "", "x-nextjs-prerender": "", "x-nextjs-stale-time": ""},
+                "scriptSrc": ["/_next/static/"]},
+}
+
+
+def apply_supplement(techs: dict) -> dict:
+    for name, extra in SUPPLEMENT.items():
+        t = techs.get(name)
+        if t is None:
+            continue
+        for key, val in extra.items():
+            cur = t.get(key)
+            if isinstance(val, dict):
+                t[key] = {**(cur if isinstance(cur, dict) else {}), **val}
+            else:
+                t[key] = ([cur] if isinstance(cur, str) else list(cur or [])) + [v for v in val if v not in (cur or [])]
+    return techs
+
+
 def load(directory: pathlib.Path | None = None) -> tuple[dict, dict]:
     """-> (technologies {name: raw}, categories {id: {name, priority}})"""
     d = directory or ensure_dir()
@@ -43,7 +67,7 @@ def load(directory: pathlib.Path | None = None) -> tuple[dict, dict]:
     for p in sorted((d / "technologies").glob("*.json")):
         techs.update(json.loads(p.read_text(encoding="utf-8")))
     cats = json.loads((d / "categories.json").read_text(encoding="utf-8"))
-    return techs, cats
+    return apply_supplement(techs), cats
 
 
 if __name__ == "__main__":      # used by the Dockerfile: python -m src.fingerprints /usr/src/app/fingerprints

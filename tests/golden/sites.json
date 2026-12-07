@@ -1,0 +1,8 @@
+[
+ {"name": "wordpress-org", "url": "https://wordpress.org/", "expect": ["WordPress", "Nginx", "PHP"], "absent": ["Shopify", "Drupal", "Next.js", "Wix"]},
+ {"name": "nextjs-org", "url": "https://nextjs.org/", "expect": ["Next.js", "React", "Vercel"], "absent": ["WordPress", "Shopify", "Drupal", "jQuery"]},
+ {"name": "allbirds", "url": "https://www.allbirds.com/", "expect": ["Shopify", "Cloudflare"], "absent": ["WordPress", "Drupal", "Magento", "WooCommerce"]},
+ {"name": "python-org", "url": "https://www.python.org/", "expect": ["jQuery", "Nginx", "Varnish"], "absent": ["WordPress", "Shopify", "Drupal", "Next.js"]},
+ {"name": "apify-com", "url": "https://apify.com/", "expect": ["Next.js", "React"], "absent": ["WordPress", "Shopify", "Drupal", "Wix"]},
+ {"name": "drupal-org", "url": "https://www.drupal.org/", "blocked": true, "expect": [], "absent": []}
+]

@@ -333,7 +333,8 @@ def build_page(url: str, html: str, headers: dict, set_cookies: list[str]) -> Pa
 
 
 BLOCK_MARKERS = ("just a moment...", "cf-chl-", "attention required! | cloudflare", "enable javascript and cookies",
-                 "captcha-delivery.com", "_incapsula_resource", "px-captcha", "access denied")
+                 "captcha-delivery.com", "_incapsula_resource", "px-captcha", "access denied",
+                 "/_fs-ch-")          # Fastly bot challenge (seen on drupal.org, 2026-12-07)
 
 
 def looks_blocked(status: int, html: str) -> bool:
