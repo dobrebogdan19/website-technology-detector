@@ -1,0 +1,8 @@
+{
+ "about": "Checks on the daily Apify test (prefill input: apify.com, python.org, wordpress.org). Same expectations as sites.json.",
+ "checks": [
+  {"name": "wordpress.org", "match": {"inputUrl": "wordpress.org", "status": "ok"}, "path": "technologies[].name", "includes": ["WordPress", "Nginx", "PHP"], "excludes": ["Shopify", "Drupal", "Next.js", "Wix"]},
+  {"name": "python.org", "match": {"inputUrl": "python.org", "status": "ok"}, "path": "technologies[].name", "includes": ["jQuery", "Nginx", "Varnish"], "excludes": ["WordPress", "Shopify", "Drupal", "Next.js"]},
+  {"name": "apify.com", "match": {"inputUrl": "apify.com", "status": "ok"}, "path": "technologies[].name", "includes": ["Next.js", "React"], "excludes": ["WordPress", "Shopify", "Drupal", "Wix"]}
+ ]
+}
