@@ -1,0 +1,12 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "Output of Website Technology Detector",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Results",
+      "description": "One item per website: detected technologies with versions and categories.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items?view=overview"
+    }
+  }
+}
