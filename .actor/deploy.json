@@ -1,0 +1,23 @@
+{
+  "_comment": "Read by scripts/validate_actor.py and the deploy-actor workflow. Prices in USD.",
+  "permissions": "LIMITED_PERMISSIONS",
+  "categories": [
+    "DEVELOPER_TOOLS",
+    "SEO_TOOLS"
+  ],
+  "seoTitle": "Website Technology Detector - Tech Stack Lookup (BuiltWith Alternative)",
+  "seoDescription": "Find the CMS, e-commerce platform, analytics, frameworks, CDN and versions used by any website. BuiltWith and Wappalyzer alternative, pay per site.",
+  "memoryMbytes": 1024,
+  "pricing": {
+    "event": "site-analyzed",
+    "eventTitle": "Website analyzed",
+    "eventDescription": "One website analyzed (technologies detected)",
+    "pricePer1000": 3.0,
+    "estCostPer1000": 0.16
+  },
+  "risks": [
+    "GPL-3.0-or-later: source code must be public (https://github.com/dobrebogdan19/website-technology-detector) before deploy.",
+    "Anti-bot sites (Cloudflare challenge, 403/429) are reported as blocked and not charged; no proxy or CAPTCHA bypass.",
+    "renderJavaScript needs Chromium (apify/actor-python-playwright image); js/dom fingerprints only work in that mode."
+  ]
+}

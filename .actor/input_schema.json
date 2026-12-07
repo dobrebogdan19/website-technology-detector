@@ -1,0 +1,45 @@
+{
+  "title": "Website Technology Detector input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "Websites",
+      "type": "array",
+      "editor": "stringList",
+      "description": "Domains or URLs to analyze, for example `example.com` or `https://shop.example.com/`. Each site is visited once.",
+      "prefill": ["https://apify.com", "https://www.python.org", "https://wordpress.org"]
+    },
+    "maxItems": {
+      "title": "Maximum sites",
+      "type": "integer",
+      "editor": "number",
+      "description": "Analyze at most this many sites from the list. You pay only for sites analyzed successfully.",
+      "minimum": 1,
+      "prefill": 3,
+      "default": 1000
+    },
+    "renderJavaScript": {
+      "title": "Render JavaScript (browser)",
+      "type": "boolean",
+      "description": "Also open each page in Chromium to check JavaScript globals and DOM selectors. Finds more technologies but is slower and uses more compute.",
+      "default": false
+    },
+    "includeEvidence": {
+      "title": "Include evidence",
+      "type": "boolean",
+      "description": "Add which kind of signal matched (headers, meta, scriptSrc, ...) to every detected technology.",
+      "default": false
+    },
+    "minConfidence": {
+      "title": "Minimum confidence",
+      "type": "integer",
+      "editor": "number",
+      "description": "Only return technologies detected with at least this confidence (0-100).",
+      "minimum": 0,
+      "maximum": 100,
+      "default": 50
+    }
+  },
+  "required": ["urls"]
+}

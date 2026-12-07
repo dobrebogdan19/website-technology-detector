@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+"""Loads the enthec/webappanalyzer fingerprint files (pinned commit). The Docker build downloads them into
+/usr/src/app/fingerprints; when that folder is missing (local tests) they are downloaded into a cache dir."""
+from __future__ import annotations
+
+import json
+import os
+import pathlib
+import sys
+import tempfile
+
+import httpx
+
+COMMIT = "9948b9c03c5af51d77c5db040f0d9302e3288000"
+BASE = f"https://raw.githubusercontent.com/enthec/webappanalyzer/{COMMIT}/src"
+TECH_FILES = ["_"] + [chr(c) for c in range(ord("a"), ord("z") + 1)]
+DEFAULT_DIR = pathlib.Path(os.environ.get("FINGERPRINTS_DIR", "/usr/src/app/fingerprints"))
+
+
+def download(dest: pathlib.Path) -> None:
+    (dest / "technologies").mkdir(parents=True, exist_ok=True)
+    names = [f"technologies/{c}.json" for c in TECH_FILES] + ["categories.json", "groups.json"]
+    with httpx.Client(timeout=60, follow_redirects=True) as c:
+        for n in names:
+            r = c.get(f"{BASE}/{n}")
+            r.raise_for_status()
+            (dest / n).write_bytes(r.content)
+
+
+def ensure_dir() -> pathlib.Path:
+    if (DEFAULT_DIR / "categories.json").exists():
+        return DEFAULT_DIR
+    cache = pathlib.Path(tempfile.gettempdir()) / f"webappanalyzer-{COMMIT[:8]}"
+    if not (cache / "categories.json").exists() or not (cache / "technologies" / "z.json").exists():
+        download(cache)
+    return cache
+
+
+def load(directory: pathlib.Path | None = None) -> tuple[dict, dict]:
+    """-> (technologies {name: raw}, categories {id: {name, priority}})"""
+    d = directory or ensure_dir()
+    techs: dict = {}
+    for p in sorted((d / "technologies").glob("*.json")):
+        techs.update(json.loads(p.read_text(encoding="utf-8")))
+    cats = json.loads((d / "categories.json").read_text(encoding="utf-8"))
+    return techs, cats
+
+
+if __name__ == "__main__":      # used by the Dockerfile: python -m src.fingerprints /usr/src/app/fingerprints
+    download(pathlib.Path(sys.argv[1]))
