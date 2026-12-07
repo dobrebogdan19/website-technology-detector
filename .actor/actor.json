@@ -1,7 +1,7 @@
 {
   "actorSpecification": 1,
   "name": "website-technology-detector",
-  "title": "Website Technology Detector — Tech Stack Lookup (BuiltWith Alternative)",
+  "title": "Website Technology Detector (BuiltWith Alternative)",
   "description": "Detect the tech stack of any website: CMS, e-commerce, analytics, frameworks, CDN, versions. BuiltWith and Wappalyzer alternative.",
   "version": "0.1",
   "buildTag": "latest",
