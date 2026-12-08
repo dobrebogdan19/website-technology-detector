@@ -82,7 +82,8 @@ async def render_page(url: str, db: dict[str, detect.Tech], timeout_ms: int = 30
             await browser.close()
 
 
-async def analyze(f: Fetcher, raw: str, db, cats, min_conf: int, evidence: bool, render: bool) -> dict:
+async def analyze(f: Fetcher, raw: str, db, cats, min_conf: int, evidence: bool, render: bool,
+                  retry_empty: bool = True) -> dict:
     url = normalize_url(raw)
     if not url:
         return format_result(raw, None, None, [], min_conf, evidence, False, "error", "Invalid URL or domain")
@@ -110,7 +111,18 @@ async def analyze(f: Fetcher, raw: str, db, cats, min_conf: int, evidence: bool,
                 page, rendered = rp, True
         except Exception as e:  # noqa: BLE001
             log.warning(f"render_failed url={final} error={type(e).__name__}")
-    techs = await asyncio.to_thread(detect.detect, page, db, cats)
+    info: dict = {}
+    techs = await asyncio.to_thread(detect.detect, page, db, cats, 60.0, info)
+    if not techs and retry_empty:
+        # A real site always sends some signal (server headers at least). Nothing at all = a transient edge or
+        # placeholder response (colourpop.com gave 9, then 0, then 8 technologies on 2026-12-08): ask once more.
+        log.info(f"empty_result url={final} bytes={len(html)} retry=1")
+        await asyncio.sleep(3)
+        return await analyze(f, raw, db, cats, min_conf, evidence, render, retry_empty=False)
+    if info.get("truncated"):
+        log.warning(f"detect_truncated url={final} bytes={len(html)}")
+        return format_result(raw, final, r.status_code, techs, min_conf, evidence, rendered, "ok",
+                             "Partial result: the page was too large to check every fingerprint in time.")
     return format_result(raw, final, r.status_code, techs, min_conf, evidence, rendered)
 
 

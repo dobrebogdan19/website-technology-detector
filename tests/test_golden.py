@@ -41,3 +41,20 @@ def test_results_have_categories_and_confidence(db):
     res = detect.detect(detect.build_page(s["finalUrl"], s["html"], s["headers"], s["setCookies"]), db[0], db[1])
     wp = next(r for r in res if r["name"] == "WordPress")
     assert wp["categories"] and 0 < wp["confidence"] <= 100
+
+
+def test_shopify_storefront_without_cdn_shopify_com(db):
+    """Stores that serve assets from their own domain (/cdn/shop/) over plain HTTP: colourpop.com, kyliecosmetics.com."""
+    html = ('<html><head><link rel="stylesheet" href="//colourpop.com/cdn/shop/t/12/assets/theme.css">'
+            '<script>window.Shopify = window.Shopify || {}; Shopify.shop = "colourpop.myshopify.com";</script>'
+            '</head><body>Lipstick</body></html>')
+    page = detect.build_page("https://colourpop.com/", html, {"server": "cloudflare"}, [])
+    assert "Shopify" in {r["name"] for r in detect.detect(page, db[0], db[1])}
+    only_headers = detect.build_page("https://x.example/", "<html></html>", {"powered-by": "Shopify"}, [])
+    assert "Shopify" in {r["name"] for r in detect.detect(only_headers, db[0], db[1])}
+
+
+def test_nextjs_does_not_imply_webpack(db):
+    s = json.loads((GOLDEN / "snapshots" / "nextjs-org.json").read_text())
+    page = detect.build_page(s["finalUrl"], s["html"], s["headers"], s["setCookies"])
+    assert "Webpack" not in {r["name"] for r in detect.detect(page, db[0], db[1])}

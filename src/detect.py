@@ -244,12 +244,18 @@ def _match_tech(t: Tech, page: Page) -> Hit | None:
     return hit if hit.confidence > 0 else None
 
 
-def detect(page: Page, db: dict[str, Tech], categories: dict, budget_s: float = 10.0) -> list[dict]:
-    """-> list of detected technologies (all confidences), implies/excludes/requires resolved."""
-    deadline = time.monotonic() + budget_s
+def detect(page: Page, db: dict[str, Tech], categories: dict, budget_s: float = 60.0,
+           info: dict | None = None) -> list[dict]:
+    """-> list of detected technologies (all confidences), implies/excludes/requires resolved.
+    The budget is CPU time of this thread, not wall time: on Apify (1/4 CPU, several sites in parallel) a 10 s wall
+    budget silently stopped the alphabetical scan half-way (Shopify, Vercel, WordPress missing; 2026-12-08).
+    If the budget is still exceeded, `info["truncated"]` is set so the caller can say the result is partial."""
+    deadline = time.thread_time() + budget_s
     found: dict[str, Hit] = {}
     for name, t in db.items():
-        if time.monotonic() > deadline:
+        if time.thread_time() > deadline:
+            if info is not None:
+                info["truncated"] = True
             break
         h = _match_tech(t, page)
         if h:

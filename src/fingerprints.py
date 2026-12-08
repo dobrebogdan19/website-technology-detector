@@ -42,7 +42,17 @@ SUPPLEMENT: dict[str, dict] = {
     # App-Router Next.js sites have no __NEXT_DATA__ (js, needs a browser); they send x-nextjs-* headers and load
     # /_next/static/ chunks (seen on nextjs.org, 2026-12-07).
     "Next.js": {"headers": {"x-nextjs-cache": "", "x-nextjs-prerender": "", "x-nextjs-stale-time": ""},
-                "scriptSrc": ["/_next/static/"]},
+                "scriptSrc": ["/_next/static/"],
+                # Next.js 16 builds with Turbopack, not Webpack: the pinned "implies Webpack" was a false positive
+                # on nextjs.org (2026-12-08). Webpack is still detected from its own signals (webpackChunk, js).
+                "-implies": ["Webpack"]},
+    # Shopify serves theme assets from the store's own domain (/cdn/shop/, /cdn/shopifycloud/) since 2023, so the
+    # pinned cdn.shopify.com patterns miss many stores over plain HTTP (colourpop.com, kyliecosmetics.com,
+    # allbirds.com on Apify, 2026-12-08). These headers and inline scripts are sent by every Shopify storefront.
+    "Shopify": {"headers": {"powered-by": "^Shopify$", "shopify-complexity-score": "", "x-sorting-hat-shopid": ""},
+                "scriptSrc": ["/cdn/shop/", "/cdn/shopifycloud/"],
+                "scripts": ["Shopify\\.shop\\s*=", "Shopify\\.routes\\s*="],
+                "html": ["<link[^>]+href=\"[^\"]*/cdn/shop/"]},
 }
 
 
@@ -52,6 +62,12 @@ def apply_supplement(techs: dict) -> dict:
         if t is None:
             continue
         for key, val in extra.items():
+            if key.startswith("-"):                    # "-implies": remove entries from the pinned list
+                key = key[1:]
+                cur = t.get(key)
+                cur = [cur] if isinstance(cur, str) else list(cur or [])
+                t[key] = [c for c in cur if c.split("\\;")[0] not in val]
+                continue
             cur = t.get(key)
             if isinstance(val, dict):
                 t[key] = {**(cur if isinstance(cur, dict) else {}), **val}

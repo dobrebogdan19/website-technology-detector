@@ -145,3 +145,17 @@ def test_error_item_shape_and_url_normalization():
     assert res["status"] == "blocked" and res["technologies"] == [] and res["errorMessage"] == "403"
     assert normalize_url("example.com") == "https://example.com"
     assert normalize_url("ftp://x") is None and normalize_url("") is None
+
+
+def test_detect_budget_is_cpu_time_and_reports_truncation():
+    """A wall-clock budget silently cut the alphabetical scan on Apify (2026-12-08); now it is CPU time + a flag."""
+    import time as _t
+    from src import detect as d
+    db = d.compile_db({"Alpha": {"headers": {"x-a": ""}}, "Zeta": {"headers": {"x-z": ""}}})
+    page = d.build_page("https://x.example/", "<html></html>", {"x-a": "1", "x-z": "1"}, [])
+    _t.sleep(0.05)                                         # waiting (no CPU) must not eat the budget
+    info = {}
+    assert {r["name"] for r in d.detect(page, db, {}, 5.0, info)} == {"Alpha", "Zeta"} and not info
+    info = {}
+    d.detect(page, db, {}, -1.0, info)
+    assert info.get("truncated") is True
