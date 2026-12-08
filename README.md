@@ -57,7 +57,7 @@ Output (shortened, real local run):
 ```
 
 ## Pricing
-Pay per event: **$3.00 per 1,000 websites analyzed** (event `site-analyzed`). Blocked and failed sites are free.
+Pay per event: **$2.00 per 1,000 websites analyzed** (event `site-analyzed`). Blocked and failed sites are free.
 Typical compute cost is a few cents per 1,000 sites in HTTP mode; browser mode costs more.
 
 ## Use cases
