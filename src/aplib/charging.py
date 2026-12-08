@@ -50,3 +50,15 @@ class Charger:
             self.stopped_reason = "max_items"
             return False
         return True
+
+    async def charge(self, event: str, count: int = 1) -> bool:
+        """Charge an extra pay-per-event event (deploy.json `pricing.extraEvents`, D34), e.g. a premium step.
+        False => the user's spending limit is reached: stop the run cleanly."""
+        if self.done:
+            return False
+        result = await Actor.charge(event_name=event, count=count)
+        if getattr(result, "event_charge_limit_reached", False):
+            self.stopped_reason = "event_charge_limit_reached"
+            log.info(f"stop reason=event_charge_limit_reached event={event}")
+            return False
+        return True
