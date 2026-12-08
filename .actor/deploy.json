@@ -12,7 +12,7 @@
     "event": "site-analyzed",
     "eventTitle": "Website analyzed",
     "eventDescription": "One website analyzed (technologies detected)",
-    "pricePer1000": 3.0,
+    "pricePer1000": 2.0,
     "estCostPer1000": 0.16
   },
   "risks": [
