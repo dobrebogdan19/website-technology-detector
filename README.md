@@ -1,5 +1,8 @@
 # Website Technology Detector — Tech Stack Lookup (BuiltWith Alternative)
 
+<!-- demo-image -->
+![Website Technology Detector (BuiltWith Alternative): input → output example](https://api.apify.com/v2/key-value-stores/db5dNNR6Lc3vERspz/records/website-technology-detector.png)
+
 Find out which technologies a website runs on: CMS, e-commerce platform, analytics, JavaScript frameworks, web
 server, CDN, payment and marketing tools, with versions where the site exposes them. A pay-per-site
 **BuiltWith alternative** and **Wappalyzer alternative** for lead qualification, competitor research and security
