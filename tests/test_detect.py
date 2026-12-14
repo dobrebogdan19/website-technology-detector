@@ -159,3 +159,12 @@ def test_detect_budget_is_cpu_time_and_reports_truncation():
     info = {}
     d.detect(page, db, {}, -1.0, info)
     assert info.get("truncated") is True
+
+
+def test_non_web_addresses_are_rejected_not_rewritten():
+    """D42 red team (rt-mailto-input): mailto:info@example.com became https://mailto:info@example.com and example.com
+    was analyzed and charged."""
+    for raw in ("mailto:info@example.com", "tel:+40123", "javascript:alert(1)", "data:text/html,x", "ftp://x"):
+        assert normalize_url(raw) is None, raw
+    assert normalize_url("localhost:8080") == "https://localhost:8080"
+    assert normalize_url("example.com:8443/x") == "https://example.com:8443/x"

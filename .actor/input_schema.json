@@ -8,7 +8,16 @@
       "type": "array",
       "editor": "stringList",
       "description": "Domains or URLs to analyze, for example `example.com` or `https://shop.example.com/`. Each site is visited once.",
-      "prefill": ["https://apify.com", "https://www.python.org", "https://wordpress.org"]
+      "prefill": [
+        "https://apify.com",
+        "https://www.python.org",
+        "https://wordpress.org"
+      ],
+      "default": [
+        "https://apify.com",
+        "https://www.python.org",
+        "https://wordpress.org"
+      ]
     },
     "maxItems": {
       "title": "Maximum sites",
@@ -41,5 +50,9 @@
       "default": 50
     }
   },
-  "required": ["urls"]
+  "required": [
+    "urls"
+  ],
+  "description": "Give website URLs. The technology detector returns the CMS, e-commerce platform, analytics, frameworks and CDN of each site.",
+  "additionalProperties": false
 }

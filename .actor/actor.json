@@ -2,13 +2,17 @@
   "actorSpecification": 1,
   "name": "website-technology-detector",
   "title": "Website Technology Detector (BuiltWith Alternative)",
-  "description": "Detect the tech stack of any website: CMS, e-commerce, analytics, frameworks, CDN, versions. BuiltWith and Wappalyzer alternative.",
+  "description": "Technology detector for any website: find the CMS, e-commerce, analytics, frameworks, CDN and versions. BuiltWith and Wappalyzer alternative.",
   "version": "0.1",
   "buildTag": "latest",
-  "meta": { "templateId": "apify-machine-template" },
+  "meta": {
+    "templateId": "apify-machine-template"
+  },
   "input": "./input_schema.json",
   "output": "./output_schema.json",
-  "storages": { "dataset": "./dataset_schema.json" },
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  },
   "dockerfile": "../Dockerfile",
   "minMemoryMbytes": 512,
   "maxMemoryMbytes": 1024

@@ -5,19 +5,32 @@
     "DEVELOPER_TOOLS",
     "SEO_TOOLS"
   ],
+  "seoVersion": 3,
+  "keywords": [
+    "technology detector",
+    "builtwith alternative",
+    "tech stack",
+    "wappalyzer"
+  ],
   "seoTitle": "Website Technology Detector - BuiltWith Alternative",
-  "seoDescription": "Find the CMS, e-commerce platform, analytics, frameworks, CDN and versions used by any website. BuiltWith and Wappalyzer alternative, pay per site.",
+  "seoDescription": "Technology detector: find the CMS, e-commerce platform, analytics, frameworks, CDN and versions of any website. BuiltWith alternative, pay per site.",
   "memoryMbytes": 1024,
   "pricing": {
     "event": "site-analyzed",
     "eventTitle": "Website analyzed",
     "eventDescription": "One website analyzed (technologies detected)",
     "pricePer1000": 2.0,
-    "estCostPer1000": 0.16
+    "estCostPer1000": 0.16,
+    "tiers": {
+      "BRONZE": 0.9,
+      "SILVER": 0.8,
+      "GOLD": 0.7
+    }
   },
   "risks": [
     "GPL-3.0-or-later: source code must be public (https://github.com/dobrebogdan19/website-technology-detector) before deploy.",
     "Anti-bot sites (Cloudflare challenge, 403/429) are reported as blocked and not charged; no proxy or CAPTCHA bypass.",
     "renderJavaScript needs Chromium (apify/actor-python-playwright image); js/dom fingerprints only work in that mode."
-  ]
+  ],
+  "hard_case_family": "scraping"
 }

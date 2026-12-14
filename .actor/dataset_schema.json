@@ -3,50 +3,192 @@
   "fields": {
     "type": "object",
     "properties": {
-      "inputUrl": { "type": "string", "description": "URL or domain as given in the input" },
-      "finalUrl": { "type": ["string", "null"], "description": "URL after redirects" },
-      "domain": { "type": ["string", "null"], "description": "Host name of the site" },
-      "statusCode": { "type": ["integer", "null"], "description": "HTTP status code of the page" },
+      "inputUrl": {
+        "type": "string",
+        "description": "URL or domain as given in the input"
+      },
+      "finalUrl": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "URL after redirects"
+      },
+      "domain": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Host name of the site"
+      },
+      "statusCode": {
+        "type": [
+          "integer",
+          "null"
+        ],
+        "description": "HTTP status code of the page"
+      },
       "technologies": {
         "type": "array",
         "description": "Detected technologies: name, slug, version, confidence, categories, website, cpe, saas, oss, evidence",
         "items": {
           "type": "object",
           "properties": {
-            "name": { "type": "string" },
-            "slug": { "type": "string" },
-            "version": { "type": ["string", "null"] },
-            "confidence": { "type": "integer" },
-            "categories": { "type": "array", "items": { "type": "string" } },
-            "website": { "type": ["string", "null"] },
-            "cpe": { "type": ["string", "null"] },
-            "saas": { "type": ["boolean", "null"] },
-            "oss": { "type": ["boolean", "null"] },
-            "evidence": { "type": ["array", "null"], "items": { "type": "string" } }
+            "name": {
+              "type": "string"
+            },
+            "slug": {
+              "type": "string"
+            },
+            "version": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "confidence": {
+              "type": "integer"
+            },
+            "categories": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "website": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "cpe": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "saas": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "oss": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "evidence": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
           }
         }
       },
-      "categories": { "type": "object", "description": "Category name -> names of detected technologies" },
-      "technologyCount": { "type": "integer", "description": "Number of technologies returned" },
-      "renderedJavaScript": { "type": "boolean", "description": "Page was also rendered in a browser" },
-      "status": { "type": "string", "description": "ok, blocked or error (blocked and error are not charged)" },
-      "errorMessage": { "type": ["string", "null"], "description": "Reason when status is not ok" },
-      "scrapedAt": { "type": "string", "description": "ISO timestamp" }
+      "categories": {
+        "type": "object",
+        "description": "Category name -> names of detected technologies"
+      },
+      "technologyCount": {
+        "type": "integer",
+        "description": "Number of technologies returned"
+      },
+      "renderedJavaScript": {
+        "type": "boolean",
+        "description": "Page was also rendered in a browser"
+      },
+      "status": {
+        "type": "string",
+        "description": "ok, blocked or error (blocked and error are not charged)"
+      },
+      "errorMessage": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Reason when status is not ok"
+      },
+      "scrapedAt": {
+        "type": "string",
+        "description": "ISO timestamp"
+      },
+      "quality": {
+        "type": "string",
+        "enum": [
+          "ok",
+          "warning",
+          "failed"
+        ],
+        "description": "ok, warning (redirected to another site, not a web page, JavaScript-only page read without rendering, partial check) or failed (blocked, error or nothing detected; not charged)"
+      },
+      "qualityReasons": {
+        "type": "array",
+        "description": "Why the result is not ok (empty when ok)"
+      },
+      "belowMinConfidence": {
+        "type": "integer",
+        "description": "Detections left out because their confidence is below minConfidence (0 = none hidden)."
+      }
     },
-    "required": ["inputUrl", "status", "technologies"]
+    "required": [
+      "inputUrl",
+      "status",
+      "technologies"
+    ]
   },
   "views": {
     "overview": {
-      "title": "Overview",
-      "transformation": { "fields": ["domain", "status", "technologyCount", "technologies", "categories", "finalUrl"] },
+      "title": "Technology detector: sites",
+      "transformation": {
+        "fields": [
+          "domain",
+          "status",
+          "technologyCount",
+          "technologies",
+          "categories",
+          "finalUrl",
+          "quality",
+          "qualityReasons"
+        ]
+      },
       "display": {
         "component": "table",
         "properties": {
-          "domain": { "label": "Domain" }, "status": { "label": "Status" },
-          "technologyCount": { "label": "Technologies", "format": "number" },
-          "technologies": { "label": "Technologies (detail)", "format": "array" },
-          "categories": { "label": "By category", "format": "object" },
-          "finalUrl": { "label": "Final URL", "format": "link" }
+          "domain": {
+            "label": "Domain"
+          },
+          "status": {
+            "label": "Status"
+          },
+          "technologyCount": {
+            "label": "Technologies",
+            "format": "number"
+          },
+          "technologies": {
+            "label": "Technologies (detail)",
+            "format": "array"
+          },
+          "categories": {
+            "label": "By category",
+            "format": "object"
+          },
+          "finalUrl": {
+            "label": "Final URL",
+            "format": "link"
+          },
+          "quality": {
+            "label": "Quality"
+          },
+          "qualityReasons": {
+            "label": "Quality reasons",
+            "format": "array"
+          }
         }
       }
     }

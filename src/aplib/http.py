@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 
 import httpx
 
-from .log import get_logger
+from .log import get_logger, redact
 from .robots import Robots
 
 RETRY_STATUS = {408, 425, 429, 500, 502, 503, 504}
@@ -90,11 +90,11 @@ class Fetcher:
                         raise FetchError(url, r.status_code)
                     return r
                 delay = _retry_after(r) or _backoff(attempt)
-                log.warning(f"retry status={r.status_code} attempt={attempt + 1} url={url} sleep={delay:.1f}")
+                log.warning(f"retry status={r.status_code} attempt={attempt + 1} url={redact(url)} sleep={delay:.1f}")
             except httpx.HTTPError as e:
                 last_exc = e
                 delay = _backoff(attempt)
-                log.warning(f"retry error={type(e).__name__} attempt={attempt + 1} url={url} sleep={delay:.1f}")
+                log.warning(f"retry error={type(e).__name__} attempt={attempt + 1} url={redact(url)} sleep={delay:.1f}")
             if attempt < self.max_retries:
                 await asyncio.sleep(delay)
         raise FetchError(url, None, f"gave up after {self.max_retries + 1} attempts ({last_exc or 'retryable status'})")
